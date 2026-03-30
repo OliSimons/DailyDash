@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Command Centre</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0f11;
+    --surface: #16161a;
+    --surface2: #1e1e24;
+    --border: #2a2a35;
+    --accent: #e8ff47;
+    --accent2: #ff6b35;
+    --accent3: #7b6cff;
+    --text: #e8e8f0;
+    --muted: #6b6b80;
+    --success: #44d9a0;
+    --danger: #ff4d6a;
+    --warn: #ffb547;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+  }
+
+  /* HEADER */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 32px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 4px;
+    color: var(--accent);
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .date-display {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .stats-bar {
+    display: flex;
+    gap: 16px;
+  }
+
+  .stat-chip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  .stat-chip .dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+  }
+
+  /* LAYOUT */
+  .main {
+    display: grid;
+    grid-template-columns: 260px 1fr 280px;
+    gap: 0;
+    min-height: calc(100vh - 61px);
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    border-right: 1px solid var(--border);
+    padding: 24px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    background: var(--surface);
+  }
+
+  .sidebar-section h3 {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  .category-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: 8px;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    margin-bottom: 3px;
+    text-align: left;
+  }
+
+  .category-btn:hover { background: var(--surface2); }
+  .category-btn.active {
+    background: var(--accent);
+    color: #0f0f11;
+  }
+
+  .category-btn .cat-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .cat-icon { font-size: 15px; }
+
+  .cat-count {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    background: rgba(255,255,255,0.08);
+    padding: 1px 7px;
+    border-radius: 10px;
+  }
+
+  .category-btn.active .cat-count {
+    background: rgba(0,0,0,0.15);
+  }
+
+  /* PROGRESS RING */
+  .progress-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .progress-ring-container {
+    position: relative;
+    width: 100px;
+    height: 100px;
+  }
+
+  .progress-ring-container svg {
+    transform: rotate(-90deg);
+  }
+
+  .progress-label {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .progress-pct {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 26px;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  .progress-sub {
+    font-size: 10px;
+    color: var(--muted);
+  }
+
+  .progress-text {
+    font-size: 12px;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  /* MAIN CONTENT */
+  .content {
+    padding: 28px 32px;
+    overflow-y: auto;
+    background: var(--bg);
+  }
+
+  .content-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+  }
+
+  .content-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    letter-spacing: 2px;
+    color: var(--text);
+    line-height: 1;
+  }
+
+  .content-title span { color: var(--accent); }
+
+  .add-task-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--accent);
+    color: #0f0f11;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+    letter-spacing: 0.3px;
+  }
+
+  .add-task-btn:hover {
+    background: #d4eb3e;
+    transform: translateY(-1px);
+  }
+
+  /* FILTER BAR */
+  .filter-bar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .filter-btn {
+    padding: 5px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .filter-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .filter-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #0f0f11;
+  }
+
+  .search-input {
+    margin-left: auto;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 14px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    width: 200px;
+    transition: border-color 0.15s;
+  }
+
+  .search-input:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  .search-input::placeholder { color: var(--muted); }
+
+  /* TASK CARD */
+  .task-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .task-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+    animation: slideIn 0.25s ease;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .task-card:hover {
+    border-color: #3a3a48;
+    background: var(--surface2);
+  }
+
+  .task-card.done {
+    opacity: 0.45;
+  }
+
+  .task-card.done .task-title {
+    text-decoration: line-through;
+    color: var(--muted);
+  }
+
+  .task-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    border-radius: 3px 0 0 3px;
+  }
+
+  .task-card.prio-high::before { background: var(--danger); }
+  .task-card.prio-medium::before { background: var(--warn); }
+  .task-card.prio-low::before { background: var(--success); }
+
+  .task-checkbox {
+    width: 20px; height: 20px;
+    border: 2px solid var(--border);
+    border-radius: 6px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+    transition: all 0.15s;
+    background: transparent;
+  }
+
+  .task-checkbox:hover { border-color: var(--accent); }
+  .task-checkbox.checked {
+    background: var(--success);
+    border-color: var(--success);
+  }
+
+  .task-checkbox.checked::after {
+    content: '✓';
+    font-size: 11px;
+    color: #0f0f11;
+    font-weight: 700;
+  }
+
+  .task-body { flex: 1; min-width: 0; }
+
+  .task-title {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 5px;
+    word-break: break-word;
+  }
+
+  .task-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .task-cat-tag {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-weight: 600;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.5px;
+  }
+
+  .task-due {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .task-due.overdue { color: var(--danger); }
+
+  .task-note {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 5px;
+    font-style: italic;
+  }
+
+  .task-actions {
+    display: flex;
+    gap: 4px;
+    flex-shrink: 0;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+
+  .task-card:hover .task-actions { opacity: 1; }
+
+  .task-action-btn {
+    width: 28px; height: 28px;
+    border: none;
+    background: var(--surface2);
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+    transition: all 0.15s;
+  }
+
+  .task-action-btn:hover { background: var(--border); color: var(--text); }
+  .task-action-btn.del:hover { background: var(--danger); color: #fff; }
+
+  /* EMPTY STATE */
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--muted);
+  }
+
+  .empty-state .e-icon { font-size: 40px; margin-bottom: 12px; }
+  .empty-state p { font-size: 14px; }
+
+  /* RIGHT PANEL */
+  .right-panel {
+    border-left: 1px solid var(--border);
+    background: var(--surface);
+    padding: 24px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .panel-section h3 {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+
+  /* QUICK NOTE */
+  .quick-note {
+    width: 100%;
+    min-height: 120px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    resize: vertical;
+    transition: border-color 0.15s;
+    line-height: 1.6;
+  }
+
+  .quick-note:focus {
+    outline: none;
+    border-color: var(--accent3);
+  }
+
+  /* UPCOMING */
+  .upcoming-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .upcoming-item:last-child { border-bottom: none; }
+
+  .upcoming-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    margin-top: 5px;
+    flex-shrink: 0;
+  }
+
+  .upcoming-title {
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 2px;
+  }
+
+  .upcoming-due {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  /* MODAL */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(4px);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    width: 480px;
+    max-width: 95vw;
+    animation: modalIn 0.2s ease;
+    box-shadow: 0 24px 80px rgba(0,0,0,0.5);
+  }
+
+  @keyframes modalIn {
+    from { opacity: 0; transform: scale(0.95) translateY(10px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  .modal h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 24px;
+    letter-spacing: 2px;
+    margin-bottom: 20px;
+    color: var(--accent);
+  }
+
+  .form-group {
+    margin-bottom: 16px;
+  }
+
+  .form-group label {
+    display: block;
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 7px;
+  }
+
+  .form-input, .form-select, .form-textarea {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    transition: border-color 0.15s;
+  }
+
+  .form-input:focus, .form-select:focus, .form-textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  .form-select option { background: var(--surface2); }
+
+  .form-textarea {
+    min-height: 80px;
+    resize: vertical;
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .modal-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    margin-top: 24px;
+  }
+
+  .btn-cancel {
+    padding: 9px 20px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .btn-cancel:hover { border-color: var(--text); color: var(--text); }
+
+  .btn-save {
+    padding: 9px 22px;
+    border-radius: 8px;
+    border: none;
+    background: var(--accent);
+    color: #0f0f11;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .btn-save:hover { background: #d4eb3e; }
+
+  /* Category color map */
+  .cat-work { background: rgba(123,108,255,0.15); color: var(--accent3); }
+  .cat-personal { background: rgba(255,107,53,0.15); color: var(--accent2); }
+  .cat-errands { background: rgba(68,217,160,0.15); color: var(--success); }
+  .cat-finance { background: rgba(255,181,71,0.15); color: var(--warn); }
+  .cat-health { background: rgba(255,77,106,0.15); color: var(--danger); }
+  .cat-other { background: rgba(108,108,128,0.15); color: var(--muted); }
+
+  .dot-work { background: var(--accent3); }
+  .dot-personal { background: var(--accent2); }
+  .dot-errands { background: var(--success); }
+  .dot-finance { background: var(--warn); }
+  .dot-health { background: var(--danger); }
+  .dot-other { background: var(--muted); }
+
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  .no-results { text-align: center; padding: 40px; color: var(--muted); font-size: 13px; }
+
+  .prio-badge {
+    font-size: 10px;
+    font-family: 'DM Mono', monospace;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+  .prio-badge.high { background: rgba(255,77,106,0.15); color: var(--danger); }
+  .prio-badge.medium { background: rgba(255,181,71,0.15); color: var(--warn); }
+  .prio-badge.low { background: rgba(68,217,160,0.15); color: var(--success); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">COMMAND CENTRE</div>
+  <div class="header-right">
+    <div class="date-display" id="dateDisplay"></div>
+    <div class="stats-bar">
+      <div class="stat-chip"><span class="dot" style="background:var(--warn)"></span><span id="statPending">0 pending</span></div>
+      <div class="stat-chip"><span class="dot" style="background:var(--success)"></span><span id="statDone">0 done</span></div>
+    </div>
+  </div>
+</header>
+
+<div class="main">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <h3>Categories</h3>
+      <button class="category-btn active" data-cat="all" onclick="filterCategory('all', this)">
+        <span class="cat-left"><span class="cat-icon">⊞</span> All Tasks</span>
+        <span class="cat-count" id="count-all">0</span>
+      </button>
+      <button class="category-btn" data-cat="work" onclick="filterCategory('work', this)">
+        <span class="cat-left"><span class="cat-icon">💼</span> Work</span>
+        <span class="cat-count" id="count-work">0</span>
+      </button>
+      <button class="category-btn" data-cat="personal" onclick="filterCategory('personal', this)">
+        <span class="cat-left"><span class="cat-icon">🏠</span> Personal</span>
+        <span class="cat-count" id="count-personal">0</span>
+      </button>
+      <button class="category-btn" data-cat="errands" onclick="filterCategory('errands', this)">
+        <span class="cat-left"><span class="cat-icon">🛒</span> Errands</span>
+        <span class="cat-count" id="count-errands">0</span>
+      </button>
+      <button class="category-btn" data-cat="finance" onclick="filterCategory('finance', this)">
+        <span class="cat-left"><span class="cat-icon">💷</span> Finance</span>
+        <span class="cat-count" id="count-finance">0</span>
+      </button>
+      <button class="category-btn" data-cat="health" onclick="filterCategory('health', this)">
+        <span class="cat-left"><span class="cat-icon">❤️</span> Health</span>
+        <span class="cat-count" id="count-health">0</span>
+      </button>
+      <button class="category-btn" data-cat="other" onclick="filterCategory('other', this)">
+        <span class="cat-left"><span class="cat-icon">📌</span> Other</span>
+        <span class="cat-count" id="count-other">0</span>
+      </button>
+    </div>
+
+    <div class="sidebar-section">
+      <h3>Today's Progress</h3>
+      <div class="progress-wrap">
+        <div class="progress-ring-container">
+          <svg width="100" height="100" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="40" fill="none" stroke="var(--surface2)" stroke-width="8"/>
+            <circle id="progressCircle" cx="50" cy="50" r="40" fill="none" stroke="var(--accent)" stroke-width="8"
+              stroke-dasharray="251.2" stroke-dashoffset="251.2" stroke-linecap="round"
+              style="transition: stroke-dashoffset 0.6s ease;"/>
+          </svg>
+          <div class="progress-label">
+            <span class="progress-pct" id="progressPct">0%</span>
+            <span class="progress-sub">done</span>
+          </div>
+        </div>
+        <div class="progress-text" id="progressText">No tasks yet</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="content">
+    <div class="content-header">
+      <div class="content-title">TASKS <span id="viewLabel">— ALL</span></div>
+      <button class="add-task-btn" onclick="openModal()">+ ADD TASK</button>
+    </div>
+
+    <div class="filter-bar">
+      <button class="filter-btn active" data-status="all" onclick="filterStatus('all', this)">All</button>
+      <button class="filter-btn" data-status="active" onclick="filterStatus('active', this)">Active</button>
+      <button class="filter-btn" data-status="done" onclick="filterStatus('done', this)">Completed</button>
+      <button class="filter-btn" data-status="overdue" onclick="filterStatus('overdue', this)">Overdue</button>
+      <input type="text" class="search-input" id="searchInput" placeholder="🔍  Search tasks..." oninput="renderTasks()">
+    </div>
+
+    <div class="task-list" id="taskList"></div>
+  </main>
+
+  <!-- RIGHT PANEL -->
+  <aside class="right-panel">
+    <div class="panel-section">
+      <h3>Quick Note</h3>
+      <textarea class="quick-note" id="quickNote" placeholder="Jot something down..." oninput="saveNote()"></textarea>
+    </div>
+
+    <div class="panel-section">
+      <h3>Due Soon</h3>
+      <div id="upcomingList"></div>
+    </div>
+  </aside>
+</div>
+
+<!-- ADD/EDIT MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="handleOverlayClick(event)">
+  <div class="modal">
+    <h2 id="modalTitle">NEW TASK</h2>
+    <div class="form-group">
+      <label>Task Title *</label>
+      <input type="text" class="form-input" id="taskTitle" placeholder="What needs doing?">
+    </div>
+    <div class="form-group">
+      <label>Notes</label>
+      <textarea class="form-textarea" id="taskNote" placeholder="Any extra details..."></textarea>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Category</label>
+        <select class="form-select" id="taskCat">
+          <option value="work">💼 Work</option>
+          <option value="personal">🏠 Personal</option>
+          <option value="errands">🛒 Errands</option>
+          <option value="finance">💷 Finance</option>
+          <option value="health">❤️ Health</option>
+          <option value="other">📌 Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Priority</label>
+        <select class="form-select" id="taskPrio">
+          <option value="medium">🟡 Medium</option>
+          <option value="high">🔴 High</option>
+          <option value="low">🟢 Low</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Due Date</label>
+      <input type="date" class="form-input" id="taskDue">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-save" onclick="saveTask()">Save Task</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ── DATA ──────────────────────────────────────────
+  let tasks = JSON.parse(localStorage.getItem('cmd_tasks') || '[]');
+  let editingId = null;
+  let currentCat = 'all';
+  let currentStatus = 'all';
+
+  const catNames = {
+    work: '💼 Work', personal: '🏠 Personal', errands: '🛒 Errands',
+    finance: '💷 Finance', health: '❤️ Health', other: '📌 Other'
+  };
+
+  // ── INIT ──────────────────────────────────────────
+  function init() {
+    // Date
+    const now = new Date();
+    document.getElementById('dateDisplay').textContent =
+      now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
+    // Quick note
+    document.getElementById('quickNote').value = localStorage.getItem('cmd_note') || '';
+
+    renderTasks();
+    renderUpcoming();
+    updateProgress();
+    updateCounts();
+  }
+
+  // ── SAVE / STORAGE ────────────────────────────────
+  function saveTasks() {
+    localStorage.setItem('cmd_tasks', JSON.stringify(tasks));
+  }
+
+  function saveNote() {
+    localStorage.setItem('cmd_note', document.getElementById('quickNote').value);
+  }
+
+  // ── MODAL ─────────────────────────────────────────
+  function openModal(id = null) {
+    editingId = id;
+    const modal = document.getElementById('modalOverlay');
+    modal.classList.add('open');
+    document.getElementById('modalTitle').textContent = id ? 'EDIT TASK' : 'NEW TASK';
+
+    if (id) {
+      const t = tasks.find(x => x.id === id);
+      document.getElementById('taskTitle').value = t.title;
+      document.getElementById('taskNote').value = t.note || '';
+      document.getElementById('taskCat').value = t.cat;
+      document.getElementById('taskPrio').value = t.prio;
+      document.getElementById('taskDue').value = t.due || '';
+    } else {
+      document.getElementById('taskTitle').value = '';
+      document.getElementById('taskNote').value = '';
+      document.getElementById('taskCat').value = 'work';
+      document.getElementById('taskPrio').value = 'medium';
+      document.getElementById('taskDue').value = '';
+    }
+
+    setTimeout(() => document.getElementById('taskTitle').focus(), 100);
+  }
+
+  function closeModal() {
+    document.getElementById('modalOverlay').classList.remove('open');
+    editingId = null;
+  }
+
+  function handleOverlayClick(e) {
+    if (e.target === document.getElementById('modalOverlay')) closeModal();
+  }
+
+  function saveTask() {
+    const title = document.getElementById('taskTitle').value.trim();
+    if (!title) { document.getElementById('taskTitle').style.borderColor = 'var(--danger)'; return; }
+    document.getElementById('taskTitle').style.borderColor = '';
+
+    const data = {
+      title,
+      note: document.getElementById('taskNote').value.trim(),
+      cat: document.getElementById('taskCat').value,
+      prio: document.getElementById('taskPrio').value,
+      due: document.getElementById('taskDue').value,
+      done: false,
+      created: new Date().toISOString()
+    };
+
+    if (editingId) {
+      const idx = tasks.findIndex(x => x.id === editingId);
+      data.done = tasks[idx].done;
+      data.id = editingId;
+      data.created = tasks[idx].created;
+      tasks[idx] = data;
+    } else {
+      data.id = Date.now().toString();
+      tasks.unshift(data);
+    }
+
+    saveTasks();
+    closeModal();
+    renderTasks();
+    renderUpcoming();
+    updateProgress();
+    updateCounts();
+  }
+
+  // ── TOGGLE DONE ───────────────────────────────────
+  function toggleDone(id) {
+    const t = tasks.find(x => x.id === id);
+    if (t) {
+      t.done = !t.done;
+      saveTasks();
+      renderTasks();
+      updateProgress();
+      updateCounts();
+    }
+  }
+
+  // ── DELETE ────────────────────────────────────────
+  function deleteTask(id) {
+    tasks = tasks.filter(x => x.id !== id);
+    saveTasks();
+    renderTasks();
+    renderUpcoming();
+    updateProgress();
+    updateCounts();
+  }
+
+  // ── FILTERS ───────────────────────────────────────
+  function filterCategory(cat, btn) {
+    currentCat = cat;
+    document.querySelectorAll('.category-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const labels = { all: 'ALL', work: 'WORK', personal: 'PERSONAL',
+      errands: 'ERRANDS', finance: 'FINANCE', health: 'HEALTH', other: 'OTHER' };
+    document.getElementById('viewLabel').textContent = '— ' + labels[cat];
+    renderTasks();
+  }
+
+  function filterStatus(status, btn) {
+    currentStatus = status;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderTasks();
+  }
+
+  function getFilteredTasks() {
+    const search = document.getElementById('searchInput').value.toLowerCase();
+    const today = new Date(); today.setHours(0,0,0,0);
+
+    return tasks.filter(t => {
+      if (currentCat !== 'all' && t.cat !== currentCat) return false;
+      if (currentStatus === 'active' && t.done) return false;
+      if (currentStatus === 'done' && !t.done) return false;
+      if (currentStatus === 'overdue') {
+        if (t.done || !t.due) return false;
+        const due = new Date(t.due); due.setHours(0,0,0,0);
+        if (due >= today) return false;
+      }
+      if (search && !t.title.toLowerCase().includes(search) && !(t.note||'').toLowerCase().includes(search)) return false;
+      return true;
+    });
+  }
+
+  // ── RENDER TASKS ──────────────────────────────────
+  function renderTasks() {
+    const list = document.getElementById('taskList');
+    const filtered = getFilteredTasks();
+
+    if (filtered.length === 0) {
+      list.innerHTML = `<div class="empty-state"><div class="e-icon">📋</div><p>No tasks here yet.<br>Hit <strong>+ Add Task</strong> to get started.</p></div>`;
+      return;
+    }
+
+    // Sort: high prio first, then by due date, undone before done
+    const prioOrder = { high: 0, medium: 1, low: 2 };
+    filtered.sort((a, b) => {
+      if (a.done !== b.done) return a.done ? 1 : -1;
+      if (prioOrder[a.prio] !== prioOrder[b.prio]) return prioOrder[a.prio] - prioOrder[b.prio];
+      if (a.due && b.due) return new Date(a.due) - new Date(b.due);
+      if (a.due) return -1;
+      if (b.due) return 1;
+      return 0;
+    });
+
+    const today = new Date(); today.setHours(0,0,0,0);
+
+    list.innerHTML = filtered.map(t => {
+      const isOverdue = t.due && !t.done && new Date(t.due) < today;
+      const dueStr = t.due ? formatDate(t.due) : '';
+
+      return `
+        <div class="task-card prio-${t.prio} ${t.done ? 'done' : ''}">
+          <div class="task-checkbox ${t.done ? 'checked' : ''}" onclick="toggleDone('${t.id}')"></div>
+          <div class="task-body">
+            <div class="task-title">${escHtml(t.title)}</div>
+            <div class="task-meta">
+              <span class="task-cat-tag cat-${t.cat}">${catNames[t.cat]}</span>
+              <span class="prio-badge ${t.prio}">${t.prio.toUpperCase()}</span>
+              ${t.due ? `<span class="task-due ${isOverdue ? 'overdue' : ''}">📅 ${dueStr}${isOverdue ? ' · OVERDUE' : ''}</span>` : ''}
+            </div>
+            ${t.note ? `<div class="task-note">${escHtml(t.note)}</div>` : ''}
+          </div>
+          <div class="task-actions">
+            <button class="task-action-btn" onclick="openModal('${t.id}')" title="Edit">✏️</button>
+            <button class="task-action-btn del" onclick="deleteTask('${t.id}')" title="Delete">🗑</button>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  // ── UPCOMING ──────────────────────────────────────
+  function renderUpcoming() {
+    const today = new Date(); today.setHours(0,0,0,0);
+    const soon = tasks
+      .filter(t => !t.done && t.due)
+      .sort((a, b) => new Date(a.due) - new Date(b.due))
+      .slice(0, 5);
+
+    const el = document.getElementById('upcomingList');
+    if (soon.length === 0) {
+      el.innerHTML = `<div style="color:var(--muted);font-size:13px;padding:8px 0">Nothing due soon 🎉</div>`;
+      return;
+    }
+
+    el.innerHTML = soon.map(t => {
+      const due = new Date(t.due); due.setHours(0,0,0,0);
+      const diff = Math.round((due - today) / 86400000);
+      const diffStr = diff < 0 ? `${Math.abs(diff)}d overdue` : diff === 0 ? 'Today' : diff === 1 ? 'Tomorrow' : `In ${diff}d`;
+      const isOverdue = diff < 0;
+
+      return `
+        <div class="upcoming-item">
+          <div class="upcoming-dot dot-${t.cat}"></div>
+          <div>
+            <div class="upcoming-title">${escHtml(t.title)}</div>
+            <div class="upcoming-due" style="${isOverdue ? 'color:var(--danger)' : ''}">${diffStr}</div>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  // ── PROGRESS ──────────────────────────────────────
+  function updateProgress() {
+    const total = tasks.length;
+    const done = tasks.filter(t => t.done).length;
+    const pending = total - done;
+    const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+
+    document.getElementById('progressPct').textContent = pct + '%';
+    document.getElementById('progressText').textContent = total === 0 ? 'No tasks yet' : `${done} of ${total} complete`;
+
+    const circumference = 251.2;
+    const offset = circumference - (pct / 100) * circumference;
+    document.getElementById('progressCircle').style.strokeDashoffset = offset;
+
+    document.getElementById('statPending').textContent = `${pending} pending`;
+    document.getElementById('statDone').textContent = `${done} done`;
+  }
+
+  // ── COUNTS ────────────────────────────────────────
+  function updateCounts() {
+    const cats = ['work','personal','errands','finance','health','other'];
+    document.getElementById('count-all').textContent = tasks.length;
+    cats.forEach(cat => {
+      const el = document.getElementById('count-' + cat);
+      if (el) el.textContent = tasks.filter(t => t.cat === cat).length;
+    });
+  }
+
+  // ── HELPERS ───────────────────────────────────────
+  function formatDate(str) {
+    const d = new Date(str + 'T00:00:00');
+    return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+
+  function escHtml(str) {
+    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  // ── KEYBOARD ──────────────────────────────────────
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeModal();
+    if (e.key === 'Enter' && document.getElementById('modalOverlay').classList.contains('open')) {
+      if (e.target.tagName !== 'TEXTAREA') saveTask();
+    }
+  });
+
+  init();
+</script>
+</body>
+</html>
